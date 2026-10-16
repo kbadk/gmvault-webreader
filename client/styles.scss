@@ -1,27 +1,41 @@
-$font-stack: 'Helvetica Neue', 'Roboto', sans-serif;
-$primary-color: #222425;
-// Slightly warm grey, for an archive feel. The accent and faded colours below are derived from it.
-$primary-background: #efebe4;
 @use "sass:color";
-$primary-background-accent: color.adjust($primary-background, $lightness: -5%);
-$primary-foreground: #fff;
-$primary-foreground-accent: color.adjust($primary-foreground, $lightness: -3%);
-$primary-color-faded: color.mix($primary-color, $primary-background, 60%);
-// $primary-color: rgb(197, 197, 197);
-// $primary-background: #222;
-// $primary-background-accent: darken($primary-background, 5%);
-// $primary-foreground: #000;
-// $primary-foreground-accent: brighten($primary-foreground, 10%);
-// $primary-color-faded: mix($primary-color, $primary-background, 60);
+
+$font-stack: 'Helvetica Neue', 'Roboto', sans-serif;
+
+// Writes a colour palette as custom properties. The accent and faded colours are derived from the base colours.
+// The accent adjustments are parameters, because accents are darker in the light palette and lighter in the dark one.
+@mixin palette($color, $background, $foreground, $background-accent, $foreground-accent, $overlay, $spinner-track) {
+	--primary-color: #{$color};
+	--primary-background: #{$background};
+	--primary-background-accent: #{color.adjust($background, $lightness: $background-accent)};
+	--primary-foreground: #{$foreground};
+	--primary-foreground-accent: #{color.adjust($foreground, $lightness: $foreground-accent)};
+	--primary-color-faded: #{color.mix($color, $background, 60%)};
+	--spinner-overlay: #{$overlay};
+	--spinner-track: #{$spinner-track};
+}
+
+// The palette follows the system colour scheme. `color-scheme` makes the browser's own controls and scrollbars
+// follow it too. EmailFrame.jsx sets the same `color-scheme` in the frame of plain-text emails, as the frame is only
+// transparent when the two match.
+:root {
+	color-scheme: light dark;
+	// Slightly warm grey background, for an archive feel.
+	@include palette(#222425, #efebe4, #fff, -5%, 10%, rgba(255, 255, 255, .6), rgba(0, 0, 0, .1));
+
+	@media (prefers-color-scheme: dark) {
+		@include palette(rgb(197, 197, 197), #222, #0d0d0d, -5%, 4%, rgba(0, 0, 0, .6), rgba(255, 255, 255, .1));
+	}
+}
 
 * {
 	-webkit-font-smoothing: antialised;
 }
 
 body {
-	background: $primary-background;
+	background: var(--primary-background);
 	font: 85% / 135% $font-stack;
-	color: $primary-color;
+	color: var(--primary-color);
 }
 
 h1, h2, h3 {
@@ -45,7 +59,7 @@ header {
 	h1 {
 		padding: 0 .5em;
 		a {
-			color: $primary-color;
+			color: var(--primary-color);
 			text-decoration: none;
 			display: flex;
 			align-items: center;
@@ -62,8 +76,8 @@ header {
 		justify-content: flex-end;
 
 		input[type=text], button {
-			background: $primary-background-accent;
-			color: $primary-color;
+			background: var(--primary-background-accent);
+			color: var(--primary-color);
 			font: 110% $font-stack;
 			height: 40px;
 			padding: 4px 8px;
@@ -84,12 +98,12 @@ header {
 		}
 		button {
 			font-size: 125%;
-			background: $primary-background-accent;
-			color: $primary-color;
+			background: var(--primary-background-accent);
+			color: var(--primary-color);
 			border-top-right-radius: 10px;
 			border-bottom-right-radius: 10px;
 			svg {
-				fill: $primary-color;
+				fill: var(--primary-color);
 			}
 		}
 		button:focus {
@@ -102,15 +116,15 @@ header {
 	// The white boxes holding the email list and an email, with rounded corners. `overflow: hidden` keeps the
 	// hover background of the first and last email inside the corners.
 	#emailListing, #EmailView {
-		background: $primary-foreground;
+		background: var(--primary-foreground);
 		border-radius: 10px;
 		overflow: hidden;
 	}
 
 	#EmailIndex {
 		#actionBar {
-			color: $primary-color-faded;
-			background: $primary-background;
+			color: var(--primary-color-faded);
+			background: var(--primary-background);
 			display: flex;
 			flex-direction: row;
 			justify-content: flex-end;
@@ -118,12 +132,12 @@ header {
 			padding: .5em 0;
 			button {
 				border: 0;
-				background: $primary-background;
+				background: var(--primary-background);
 				svg {
-					fill: $primary-color;
+					fill: var(--primary-color);
 				}
 				&[disabled] svg {
-					fill: $primary-color-faded;
+					fill: var(--primary-color-faded);
 				}
 			}
 		}
@@ -131,13 +145,13 @@ header {
 		.EmailSnippet a {
 			color: inherit;
 			text-decoration: none;
-			border-bottom: 1px solid $primary-background;
+			border-bottom: 1px solid var(--primary-background);
 			display: flex;
 			flex-direction: row;
 			padding: .5em 1em;
 
 			&:hover {
-				background: $primary-foreground-accent;
+				background: var(--primary-foreground-accent);
 			}
 
 			.primaryContainer {
@@ -150,7 +164,7 @@ header {
 
 			.body {
 				// @todo fix overflow hidden
-				color: $primary-color-faded;
+				color: var(--primary-color-faded);
 				position: relative;
 				// `z-index: 0` to ensure text is rendered behind the spinner.
 				// Required due to `position: relative`.
@@ -165,7 +179,7 @@ header {
 			}
 
 			.date {
-				color: $primary-color-faded;
+				color: var(--primary-color-faded);
 				display: flex;
 				justify-content: flex-end;
 				min-width: 3.5em;
@@ -173,7 +187,7 @@ header {
 					display: flex;
 				}
 				.attachmentIcon {
-					fill: $primary-color-faded;
+					fill: var(--primary-color-faded);
 					margin-right: .25em;
 				}
 			}
@@ -182,7 +196,7 @@ header {
 
 	#EmailView {
 		#metaData {
-			border-bottom: 1px solid $primary-background;
+			border-bottom: 1px solid var(--primary-background);
 			padding: .5em;
 			display: flex;
 			flex-direction: row;
@@ -193,17 +207,19 @@ header {
 				padding: 5px;
 				border: 0;
 				border-radius: 50%;
+				// The icon's SVG inherits the fill.
+				fill: var(--primary-color);
 				&:hover {
-					background: $primary-background-accent;
+					background: var(--primary-background-accent);
 				}
 			}
 			#addresses {
 				display: inline-block;
 				padding-left: 10px;
 				#senders, #recipients {
-					color: $primary-color-faded;
+					color: var(--primary-color-faded);
 					strong {
-						color: $primary-color;
+						color: var(--primary-color);
 					}
 				}
 			}
@@ -216,10 +232,10 @@ header {
 		}
 		#error {
 			padding: 1em;
-			color: $primary-color-faded;
+			color: var(--primary-color-faded);
 		}
 		#attachments {
-			border-top: 1px solid $primary-background;
+			border-top: 1px solid var(--primary-background);
 			display: flex;
 			flex-wrap: wrap;
 			gap: 0 2em;
@@ -255,7 +271,7 @@ header {
 					}
 				}
 				.size {
-					color: $primary-color-faded;
+					color: var(--primary-color-faded);
 					flex-shrink: 0;
 				}
 			}
@@ -282,14 +298,14 @@ header {
 	z-index: 1;
 	padding-top: 200px;
 	padding-left: calc(50% - 50px);
-	background: rgba(255,255,255,.6);
+	background: var(--spinner-overlay);
 	pointer-events: none;
 
 	#spinner {
 		display: inline-block;
 		width: 40px;
 		height: 40px;
-		border: 14px solid rgba(0,0,0,.1);
+		border: 14px solid var(--spinner-track);
 		border-radius: 50%;
 		border-top-color: rgb(65, 95, 248);
 		animation: spin 1s ease-in-out infinite;

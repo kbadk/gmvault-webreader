@@ -43,7 +43,20 @@ export default class EmailFrame extends React.Component {
 					background: #fff;
 					font-family: sans-serif;
 				}
+				/* HTML emails are written for a white background, so only plain-text emails follow the system colour
+				scheme. Their background is transparent, so the email box shows through. The browser only draws a frame
+				transparent when its colour scheme is the same as the page's, so this must match \`color-scheme\` on
+				\`:root\` in styles.scss. */
+				html.plainText {
+					color-scheme: light dark;
+				}
+				html.plainText body {
+					background: transparent;
+				}
 			</style>`);
+		if (!email.html) {
+			this.doc.documentElement.classList.add('plainText');
+		}
 
 		// Emails sized in `vh` can still grow the frame on every resize, so stop following them if they do.
 		const resizes = [];
