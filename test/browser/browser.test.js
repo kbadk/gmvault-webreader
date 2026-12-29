@@ -14,8 +14,9 @@ before(async () => {
 	({ browser, context, page } = await openBrowser());
 });
 after(async () => {
-	await browser.close();
-	await server.stop();
+	// Either is undefined if `before` failed. A server left running would keep the tests from exiting.
+	await browser?.close();
+	await server?.stop();
 });
 
 const frame = () => page.frameLocator('#EmailFrame');
