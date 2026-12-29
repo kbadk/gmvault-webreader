@@ -129,6 +129,32 @@ describe('missing emails', () => {
 	});
 });
 
+describe('search', () => {
+	const search = async query => {
+		await page.goto(server.url);
+		await page.waitForSelector('.EmailSnippet');
+		await page.fill('#SearchBar input', query);
+		await page.press('#SearchBar input', 'Enter');
+		await page.waitForFunction(title => document.title === title, `Gmvault: "${query}"`);
+	};
+
+	for (const [query, subject] of [
+		['#0x2A', 'Invoice #0x2A'],
+		['99.9%', 'Your mailbox is 99.9% full'],
+		['/dev/md0', 'DegradedArray event on /dev/md0:nas'],
+	]) {
+		test(`finds ${query}, also after a reload`, async () => {
+			await search(query);
+			const result = page.locator('.EmailSnippet .subject', { hasText: subject }).first();
+			await result.waitFor();
+			await page.reload();
+			await result.waitFor();
+			assert.equal(await page.inputValue('#SearchBar input'), query);
+			assert.equal(await page.title(), `Gmvault: "${query}"`);
+		});
+	}
+});
+
 describe('page titles', () => {
 	test('names the inbox, searches and emails', async () => {
 		await page.goto(server.url);

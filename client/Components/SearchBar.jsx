@@ -1,5 +1,6 @@
 import React from 'react';
 import { withRouter } from 'react-router-dom';
+import { decodeQuery, searchPath } from '../search-path';
 
 export default withRouter(class SearchBar extends React.Component {
 	constructor(props) {
@@ -23,7 +24,7 @@ export default withRouter(class SearchBar extends React.Component {
 	updateQuery(location) {
 		let query = '';
 		if (location.pathname.startsWith('/search')) {
-			query = location.pathname.substring('/search/'.length);
+			query = decodeQuery(location.pathname.substring('/search/'.length));
 		}
 		this.setState({ query });
 	}
@@ -54,8 +55,10 @@ export default withRouter(class SearchBar extends React.Component {
 	}
 
 	performSearch() {
-		const query = this.state.query;
-		this.props.history.push(`/search/${query}`);
+		const query = this.state.query.trim();
+		if (query) {
+			this.props.history.push(searchPath(query));
+		}
 	}
 
 	// Courtesy of Material Design Icons: https://material.io/tools/icons/?icon=search&style=baseline

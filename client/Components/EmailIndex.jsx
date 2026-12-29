@@ -3,6 +3,7 @@ import React from 'react';
 import EmailSnippet from './EmailSnippet';
 
 import EmailDatabase from '../emails';
+import { decodeQuery } from '../search-path';
 
 export default class EmailIndex extends React.Component {
 	state = {
@@ -18,7 +19,7 @@ export default class EmailIndex extends React.Component {
 
 	render() {
 		// Quoted, to show that it's a search.
-		const query = this.props.match.params.query;
+		const query = this.query();
 		document.title = query ? `Gmvault: "${query}"` : 'Gmvault: Inbox';
 
 		const emails = this.state && this.state.emails;
@@ -52,7 +53,7 @@ export default class EmailIndex extends React.Component {
 	componentDidUpdate() {
 		const params = this.props.match.params;
 
-		let query = params.query || undefined;
+		const query = this.query();
 		if (query) {
 			if (this.state.query !== query) {
 				this.searchEmails(query);
@@ -66,6 +67,11 @@ export default class EmailIndex extends React.Component {
 			this.getEmails(this.PAGE_SIZE, page * this.PAGE_SIZE);
 			this.setState({ page, query: undefined });
 		}
+	}
+
+	query() {
+		const { query } = this.props.match.params;
+		return query && decodeQuery(query);
 	}
 
 	async getEmailCount() {
