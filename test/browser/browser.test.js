@@ -129,6 +129,53 @@ describe('missing emails', () => {
 	});
 });
 
+describe('email frame scrolling', () => {
+	let scrollServer, root, scrollBrowser, scrollPage;
+	before(async () => {
+		const text = '<p>Line</p>'.repeat(100);
+		root = mailbox([
+			`<style>body { width: 100% !important; }</style>${text}`,
+			`<table width="2000"><tr><td>${text}</td></tr></table>`,
+		]);
+		scrollServer = await startServer({ MAIL_ROOT: root });
+		({ browser: scrollBrowser, page: scrollPage } = await openBrowser({ scrollbars: true }));
+	});
+	after(async () => {
+		await scrollBrowser?.close();
+		await scrollServer?.stop();
+		rmSync(root, { recursive: true });
+	});
+
+	/** Open an email, scroll with the mouse over its frame, and measure how far things can or did scroll. */
+	const scroll = async n => {
+		await scrollPage.goto(`${scrollServer.url}view/2026-01/${n}.eml.gz`);
+		await scrollPage.waitForFunction(() => document.getElementById('EmailFrame')?.style.opacity === '1');
+		await scrollPage.mouse.move(640, 400);
+		await scrollPage.mouse.wheel(0, 300);
+		await scrollPage.waitForTimeout(300);
+		return scrollPage.evaluate(() => {
+			const frame = document.getElementById('EmailFrame').contentWindow;
+			const { scrollWidth, clientWidth, scrollHeight, clientHeight } = frame.document.documentElement;
+			return {
+				page: window.scrollY,
+				frame: frame.scrollY,
+				hiddenWidth: scrollWidth - clientWidth,
+				hiddenHeight: scrollHeight - clientHeight,
+			};
+		});
+	};
+
+	test('has no scrollbars for an email that is 100% wide', async () => {
+		assert.deepEqual(await scroll(1), { page: 300, frame: 0, hiddenWidth: 0, hiddenHeight: 0 });
+	});
+
+	test('only scrolls sideways for an email that is wider than the window', async () => {
+		const { hiddenWidth, ...vertical } = await scroll(2);
+		assert.deepEqual(vertical, { page: 300, frame: 0, hiddenHeight: 0 });
+		assert.ok(hiddenWidth > 500, `${hiddenWidth}px`);
+	});
+});
+
 describe('websocket', () => {
 	test('reconnects when the connection has been closed', async () => {
 		const sockets = [];

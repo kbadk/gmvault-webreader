@@ -36,7 +36,15 @@ export default class EmailFrame extends React.Component {
 					height: auto !important;
 					min-height: 0 !important;
 				}
+				/* The page scrolls vertically, and the frame only sideways, for emails that are wider than it. If the
+				frame could scroll vertically too, it would catch the scrolling while the mouse is over it. */
+				html {
+					overflow: auto hidden !important;
+				}
 				body {
+					overflow: visible !important;
+					/* Keeps the padding inside the width of emails with \`width: 100%\`. */
+					box-sizing: border-box !important;
 					margin: 0 !important;
 					padding: 8px;
 					display: flow-root;
@@ -70,7 +78,9 @@ export default class EmailFrame extends React.Component {
 				return this.resizeObserver.disconnect();
 			}
 			if (this.iframe) {
-				this.iframe.style.height = this.doc.body.scrollHeight + 'px';
+				// Leave room for the horizontal scrollbar, if there is one.
+				const scrollbarHeight = this.iframe.clientHeight - this.doc.documentElement.clientHeight;
+				this.iframe.style.height = `${this.doc.body.scrollHeight + scrollbarHeight}px`;
 			}
 		});
 		this.resizeObserver.observe(this.doc.body);

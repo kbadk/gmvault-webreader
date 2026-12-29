@@ -4,9 +4,12 @@ const { chromium } = require('playwright');
 // language. Fixing all three keeps the tests and screenshots the same wherever and whenever they run.
 const NOW = new Date('2026-03-20T12:00:00Z');
 
-/** Launch Chromium and open a page with a fixed clock, time zone and language. */
-async function openBrowser({ width = 1280, height = 800, deviceScaleFactor = 1 } = {}) {
-	const browser = await chromium.launch();
+/**
+ * Launch Chromium and open a page with a fixed clock, time zone and language. Playwright hides scrollbars, unless
+ * `scrollbars` is set.
+ */
+async function openBrowser({ width = 1280, height = 800, deviceScaleFactor = 1, scrollbars = false } = {}) {
+	const browser = await chromium.launch(scrollbars ? { ignoreDefaultArgs: ['--hide-scrollbars'] } : {});
 	const context = await browser.newContext({
 		viewport: { width, height },
 		deviceScaleFactor,
