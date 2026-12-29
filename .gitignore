@@ -4,3 +4,4 @@ public/bundle.js.map
 public/bundle.js.LICENSE.txt
 .DS_Store
 db/
+/index/

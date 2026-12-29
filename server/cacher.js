@@ -20,6 +20,8 @@ function cacher(fn, options = {}) {
 
 		const result = fn(...args);
 		cache.set(key, result);
+		// Failed calls are tried again next time.
+		Promise.resolve(result).catch(() => cache.delete(key));
 		setTimeout(() => cache.delete(key), ttl);
 		console.log((new Date).toLocaleTimeString(), 'Cache miss', fn.name, key);
 

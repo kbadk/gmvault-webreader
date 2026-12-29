@@ -2,6 +2,9 @@
   "name": "gmvault-webreader",
   "version": "1.0.0",
   "main": "index.js",
+  "engines": {
+    "node": ">=22.16"
+  },
   "scripts": {
     "build": "webpack",
     "start": "node server/index.js",
@@ -19,6 +22,7 @@
   "dependencies": {
     "express": "^4.17.2",
     "express-ws": "^4.0.0",
+    "html-to-text": "^10.0.1",
     "mailparser": "^3.9.3",
     "react": "^16.14.0",
     "react-dom": "^16.14.0",

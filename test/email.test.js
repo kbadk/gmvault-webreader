@@ -4,12 +4,12 @@ const { describe, test } = require('node:test');
 
 const readEmail = require('../server/email/email-read');
 const viewEmail = require('../server/email/email-view');
-const preview = require('../server/email/email-preview');
+const { previewEmail } = require('../server/email/email-preview');
 const { attachmentGroups } = require('../server/email/email-attachments');
 const { MAILBOX, emailPath } = require('./helpers/server');
 
 const read = subject => readEmail(join(MAILBOX, emailPath(subject)));
-const previewOf = async subject => (await preview(MAILBOX, [join(MAILBOX, emailPath(subject))]))[0];
+const previewOf = async subject => previewEmail(await read(subject));
 
 describe('attachment groups', () => {
 	test('an image referenced by cid: is embedded', async () => {

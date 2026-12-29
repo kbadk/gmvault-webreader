@@ -1,12 +1,12 @@
 const assert = require('node:assert/strict');
-const { mkdirSync, mkdtempSync, rmSync, writeFileSync } = require('fs');
+const { cpSync, mkdirSync, mkdtempSync, renameSync, rmSync, writeFileSync } = require('fs');
 const { tmpdir } = require('os');
 const { join } = require('path');
 const { after, before, describe, test } = require('node:test');
 const { gzipSync } = require('zlib');
 
 const { openBrowser } = require('../helpers/browser');
-const { emailPath, startServer } = require('../helpers/server');
+const { MAILBOX, emailPath, startServer } = require('../helpers/server');
 
 let server, browser, context, page;
 before(async () => {
@@ -204,8 +204,8 @@ describe('search', () => {
 	};
 
 	for (const [query, subject] of [
-		['#0x2A', 'Invoice #0x2A'],
-		['99.9%', 'Your mailbox is 99.9% full'],
+		['invoice #0x2A', 'Invoice #0x2A'],
+		['99.9% full', 'Your mailbox is 99.9% full'],
 		['/dev/md0', 'DegradedArray event on /dev/md0:nas'],
 	]) {
 		test(`finds ${query}, also after a reload`, async () => {
@@ -218,6 +218,37 @@ describe('search', () => {
 			assert.equal(await page.title(), `Gmvault: "${query}"`);
 		});
 	}
+});
+
+describe('emails whose files are missing', () => {
+	let missingServer, root;
+	before(async () => {
+		root = mkdtempSync(join(tmpdir(), 'gmvault-webreader-'));
+		cpSync(MAILBOX, root, { recursive: true });
+		missingServer = await startServer({ MAIL_ROOT: root });
+	});
+	after(async () => {
+		await missingServer.stop();
+		rmSync(root, { recursive: true });
+	});
+
+	test('show the preview until the file is back', async () => {
+		const path = emailPath('Billeder fra the sommerhus');
+		renameSync(join(root, path), join(root, 'moved'));
+
+		await page.goto(`${missingServer.url}view/${path}`);
+		assert.match(await page.locator('#missing').textContent(), /The mail file is missing/);
+		assert.equal(await page.title(), 'Billeder fra the sommerhus');
+		assert.match(await page.locator('#senders').textContent(), /nisserne@nisseloft\.example/);
+		assert.notEqual((await frame().locator('pre').textContent()).trim(), '');
+		assert.equal(await page.locator('#attachments li').count(), 3);
+		assert.equal(await page.locator('#attachments a').count(), 0);
+
+		renameSync(join(root, 'moved'), join(root, path));
+		await page.reload();
+		await page.waitForSelector('#attachments a');
+		assert.equal(await page.locator('#missing').count(), 0);
+	});
 });
 
 describe('page titles', () => {

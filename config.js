@@ -1,3 +1,4 @@
+const { join } = require('path');
 const { env } = require('process');
 
 module.exports = {
@@ -9,4 +10,7 @@ module.exports = {
 
 	// Path to database, specifically the `db` folder in the GMvault backup.
 	mailRoot: env.MAIL_ROOT || '/db',
+
+	// Directory for the search index. It's created from the backup, and can be deleted to rebuild it.
+	indexDir: env.INDEX_DIR || join(__dirname, 'index'),
 };

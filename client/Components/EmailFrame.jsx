@@ -58,6 +58,9 @@ export default class EmailFrame extends React.Component {
 				html.plainText {
 					color-scheme: light dark;
 				}
+				html.plainText pre {
+					white-space: pre-wrap;
+				}
 				html.plainText body {
 					background: transparent;
 				}

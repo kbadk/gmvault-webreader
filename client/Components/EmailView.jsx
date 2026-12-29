@@ -43,6 +43,9 @@ export default class EmailView extends React.Component {
 			</div>
 			<div id="emailContents">
 				<h2>{email.subject}</h2>
+				{email.missing && <p id="missing">
+					The mail file is missing. This is the preview saved in the index.
+				</p>}
 				<EmailFrame email={email} emailPath={`${this.props.match.params.path}/${this.props.match.params.name}`} />
 				{this.attachmentList(email)}
 			</div>
@@ -90,10 +93,12 @@ export default class EmailView extends React.Component {
 					<ul>
 						{groupAttachments.map(({ index, filename = `attachment-${index}`, size }) => (
 							<li key={index}>
-								<a href={`attachment/${path}/${name}/${index}`} title={filename}>
-									{this.splitFilename(filename).map((part, i) => <span key={i}>{part}</span>)}
-								</a>
-								<span className="size">({this.formatSize(size)})</span>
+								{email.missing ? filename : <>
+									<a href={`attachment/${path}/${name}/${index}`} title={filename}>
+										{this.splitFilename(filename).map((part, i) => <span key={i}>{part}</span>)}
+									</a>
+									<span className="size">({this.formatSize(size)})</span>
+								</>}
 							</li>
 						))}
 					</ul>

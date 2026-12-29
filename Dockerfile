@@ -9,5 +9,7 @@ RUN npm install
 COPY . /app
 RUN npm run build
 
+ENV INDEX_DIR=/index
+
 EXPOSE 6114
 CMD exec npm start

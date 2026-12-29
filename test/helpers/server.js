@@ -1,7 +1,9 @@
 const { spawn } = require('child_process');
-const { readdirSync, readFileSync } = require('fs');
+const { mkdtempSync, readdirSync, readFileSync, rmSync } = require('fs');
 const { createServer } = require('net');
+const { tmpdir } = require('os');
 const { join } = require('path');
+const WebSocket = require('ws');
 
 const ROOT = join(__dirname, '..', '..');
 const MAILBOX = join(ROOT, 'test', 'mailbox');
@@ -27,11 +29,25 @@ function freePort() {
 	});
 }
 
-/** Start the app on test/mailbox. Resolves once it answers HTTP requests. */
+/** Ask the server at `url` whether its index is complete. */
+function isIndexed(url) {
+	return new Promise((resolve, reject) => {
+		const ws = new WebSocket(`${url.replace(/^http/, 'ws')}.ws`);
+		ws.on('open', () => ws.send(JSON.stringify({ payload: { type: 'progress' } })));
+		ws.on('message', data => {
+			ws.close();
+			resolve(JSON.parse(data).payload === null);
+		});
+		ws.on('error', reject);
+	});
+}
+
+/** Start the app on test/mailbox, with a new index. Resolves once all emails are indexed. */
 async function startServer(env = {}) {
 	const port = await freePort();
+	const indexDir = mkdtempSync(join(tmpdir(), 'gmvault-webreader-index-'));
 	const child = spawn(process.execPath, [join(ROOT, 'server', 'index.js')], {
-		env: { ...process.env, MAIL_ROOT: MAILBOX, PORT: String(port), WEB_ROOT: '/', ...env },
+		env: { ...process.env, MAIL_ROOT: MAILBOX, PORT: String(port), WEB_ROOT: '/', INDEX_DIR: indexDir, ...env },
 		stdio: ['ignore', 'ignore', 'pipe'],
 	});
 	let stderr = '';
@@ -44,27 +60,31 @@ async function startServer(env = {}) {
 			throw new Error(`Server exited with ${child.exitCode}: ${stderr}`);
 		}
 		try {
-			await fetch(url);
-			break;
-		} catch (e) {
-			if (attempt > 100) {
-				throw new Error(`Server didn't start: ${stderr}`);
+			if (await isIndexed(url)) {
+				break;
 			}
-			await new Promise(resolve => setTimeout(resolve, 50));
+		} catch (e) {
+			// Not listening yet.
 		}
+		if (attempt > 100) {
+			throw new Error(`Server didn't start: ${stderr}`);
+		}
+		await new Promise(resolve => setTimeout(resolve, 50));
 	}
 
 	return {
 		url,
 		host: `localhost:${port}`,
 		isRunning: () => child.exitCode === null,
-		stop: () => new Promise(resolve => {
-			if (child.exitCode !== null) {
-				return resolve();
+		stop: async () => {
+			if (child.exitCode === null) {
+				await new Promise(resolve => {
+					child.once('exit', resolve);
+					child.kill();
+				});
 			}
-			child.once('exit', resolve);
-			child.kill();
-		}),
+			rmSync(indexDir, { recursive: true });
+		},
 	};
 }
 

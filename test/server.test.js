@@ -121,13 +121,13 @@ describe('websocket', () => {
 
 	test('searches', async () => {
 		const { replies } = await websocket([{ token: 'a', payload: { type: 'search', query: 'statement' } }]);
-		assert.deepEqual(replies[0].payload.map(email => email.subject).sort(),
+		assert.deepEqual(replies[0].payload.emails.map(email => email.subject).sort(),
 			['Your statement for February 2026', 'Your statement for November 2025']);
 	});
 
 	test('searches for non-ASCII words in 8-bit bodies', async () => {
 		const { replies } = await websocket([{ token: 'a', payload: { type: 'search', query: 'grød' } }]);
-		assert.deepEqual(replies[0].payload.map(email => email.subject).sort(),
+		assert.deepEqual(replies[0].payload.emails.map(email => email.subject).sort(),
 			['Re: Rød grød med fløde', 'Rød grød med fløde']);
 	});
 

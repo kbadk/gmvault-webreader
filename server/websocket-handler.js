@@ -1,4 +1,6 @@
-const { emailCount, emailBrowse, emailSearch, emailGet } = require('./cached-email');
+const { emailGet } = require('./cached-email');
+const { emailCount, emailBrowse, emailSearch, emailPreview, indexProgress } = require('./search-index');
+const { viewPreview } = require('./email/email-preview');
 const viewEmail = require('./email/email-view');
 const config = require('../config.js');
 
@@ -17,6 +19,19 @@ function isSameOrigin(req) {
 		return new URL(origin).host === host;
 	} catch (e) {
 		return false;
+	}
+}
+
+/** An email for the email view. If its file is missing, only the part saved in the index is returned. */
+async function getEmail(filePath) {
+	try {
+		return viewEmail(await emailGet(config.mailRoot, filePath));
+	} catch (error) {
+		const preview = error.code === 'ENOENT' && emailPreview(filePath);
+		if (!preview) {
+			throw error;
+		}
+		return viewPreview(preview);
 	}
 }
 
@@ -62,26 +77,27 @@ module.exports = (ws, req) => {
 
 		switch (payload.type) {
 			case 'count': {
-				const result = await emailCount(config.mailRoot);
-				reply(result);
+				reply(emailCount());
 				break;
 			}
 
 			case 'get': {
-				const email = await emailGet(config.mailRoot, payload.filePath);
-				reply(viewEmail(email));
+				reply(await getEmail(payload.filePath));
 				break;
 			}
 
 			case 'browse': {
-				const result = await emailBrowse(config.mailRoot, payload.limit, payload.offset);
-				reply(result);
+				reply(emailBrowse(payload.limit, payload.offset));
 				break;
 			}
 
 			case 'search': {
-				const result = await emailSearch(config.mailRoot, payload.query, payload.limit);
-				reply(result);
+				reply(emailSearch(payload.query));
+				break;
+			}
+
+			case 'progress': {
+				reply(indexProgress());
 				break;
 			}
 

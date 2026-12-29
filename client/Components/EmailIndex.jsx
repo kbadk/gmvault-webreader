@@ -5,6 +5,8 @@ import EmailSnippet from './EmailSnippet';
 import EmailDatabase from '../emails';
 import { decodeQuery } from '../search-path';
 
+const PROGRESS_INTERVAL = 2000;
+
 export default class EmailIndex extends React.Component {
 	state = {
 		emailCount: '?'
@@ -13,8 +15,17 @@ export default class EmailIndex extends React.Component {
 
 	constructor(...args) {
 		super(...args);
-		this.getEmailCount();
 		this.setPage = this.setPage.bind(this);
+	}
+
+	componentDidMount() {
+		this.getEmailCount();
+		this.updateProgress();
+	}
+
+	componentWillUnmount() {
+		clearTimeout(this.progressTimer);
+		this.unmounted = true;
 	}
 
 	render() {
@@ -44,6 +55,12 @@ export default class EmailIndex extends React.Component {
 					{this.nextIcon}
 				</button>
 			</div>
+			{this.state.progress && this.state.progress.total > 0 && <div className="notice">
+				Indexed {this.state.progress.done} of {this.state.progress.total} new emails
+			</div>}
+			{this.state.query && this.state.total > emails.length && <div className="notice">
+				Showing the newest {emails.length} of {this.state.total} matches.
+			</div>}
 			<div id="emailListing">
 				{ emails.map((email) => (<EmailSnippet key={email.path} email={email} />)) }
 			</div>
@@ -74,6 +91,25 @@ export default class EmailIndex extends React.Component {
 		return query && decodeQuery(query);
 	}
 
+	/** Show the progress, and update the email count, until all emails are indexed. */
+	async updateProgress() {
+		const progress = await EmailDatabase.progress();
+		if (this.unmounted) {
+			return;
+		}
+		if (progress || this.state.progress) {
+			this.getEmailCount();
+			const { emails, page, query } = this.state;
+			if (!query && emails && emails.length < this.PAGE_SIZE) {
+				this.getEmails(this.PAGE_SIZE, page * this.PAGE_SIZE);
+			}
+		}
+		this.setState({ progress });
+		if (progress) {
+			this.progressTimer = setTimeout(() => this.updateProgress(), PROGRESS_INTERVAL);
+		}
+	}
+
 	async getEmailCount() {
 		const count = await EmailDatabase.count();
 		this.setState({
@@ -92,10 +128,8 @@ export default class EmailIndex extends React.Component {
 
 	async searchEmails(query) {
 		this.props.setLoading(true);
-		const emails = await EmailDatabase.search(query);
-		this.setState({
-			emails: emails
-		});
+		const { emails, total } = await EmailDatabase.search(query);
+		this.setState({ emails, total });
 		this.props.setLoading(false);
 	}
 

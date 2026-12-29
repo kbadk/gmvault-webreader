@@ -122,6 +122,10 @@ header {
 	}
 
 	#EmailIndex {
+		.notice {
+			color: var(--primary-color-faded);
+			padding: .5em;
+		}
 		#actionBar {
 			color: var(--primary-color-faded);
 			background: var(--primary-background);
@@ -232,6 +236,9 @@ header {
 		}
 		#error {
 			padding: 1em;
+			color: var(--primary-color-faded);
+		}
+		#missing {
 			color: var(--primary-color-faded);
 		}
 		#attachments {
