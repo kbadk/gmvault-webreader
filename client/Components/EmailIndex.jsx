@@ -3,6 +3,7 @@ import React from 'react';
 import EmailSnippet from './EmailSnippet';
 
 import EmailDatabase from '../emails';
+import highlight from '../highlight';
 import { decodeQuery, searchPath } from '../search-path';
 
 const PROGRESS_INTERVAL = 2000;
@@ -26,6 +27,9 @@ export default class EmailIndex extends React.Component {
 
 	componentDidUpdate() {
 		this.loadPage();
+		if (this.listing) {
+			highlight(this.listing, this.state.query);
+		}
 	}
 
 	componentWillUnmount() {
@@ -65,8 +69,8 @@ export default class EmailIndex extends React.Component {
 			{progress && progress.total > 0 && <div className="notice">
 				Indexed {progress.done} of {progress.total} new emails
 			</div>}
-			<div id="emailListing">
-				{ emails.map((email) => (<EmailSnippet key={email.path} email={email} />)) }
+			<div id="emailListing" ref={element => this.listing = element}>
+				{ emails.map((email) => (<EmailSnippet key={email.path} email={email} query={query} />)) }
 			</div>
 		</div>);
 	}

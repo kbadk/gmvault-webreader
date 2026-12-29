@@ -297,6 +297,71 @@ describe('paging', () => {
 	});
 });
 
+describe('search highlights', () => {
+	const highlighted = target => target.evaluate(() =>
+		[...CSS.highlights.get('search') || []].map(range => range.toString().replace(/\s+/g, ' ')));
+	const emailFrame = async () => (await page.waitForSelector('#EmailFrame')).contentFrame();
+	const waitForHighlight = async (target, expected) => {
+		let actual;
+		for (let i = 0; i < 40; i++) {
+			actual = await highlighted(target);
+			if (JSON.stringify(actual) === JSON.stringify(expected)) {
+				return;
+			}
+			await page.waitForTimeout(50);
+		}
+		assert.deepEqual(actual, expected);
+	};
+
+	let htmlServer, root;
+	before(async () => {
+		root = mailbox(['<style>.findme {}</style><p>Fak<b>tura</b>nummer 42,<br>be&shy;taling\naf faktura</p>'
+			+ '<table><tr><td>fak</td><td>tura</td></tr></table>']);
+		htmlServer = await startServer({ MAIL_ROOT: root });
+	});
+	after(async () => {
+		await htmlServer.stop();
+		rmSync(root, { recursive: true });
+	});
+
+	test('shows matches in the list and the opened email, until the fragment is removed', async () => {
+		await page.goto(`${server.url}search/STATEMENT%20harbour`);
+		await page.waitForSelector('.EmailSnippet');
+		const inList = await highlighted(page);
+		assert.ok(inList.includes('statement') && inList.includes('Harbour'), inList.join());
+
+		await page.locator('.EmailSnippet a', { hasText: 'February' }).click();
+		const frame = await emailFrame();
+		assert.ok(page.url().endsWith('#STATEMENT%20harbour'));
+		const inHeader = await highlighted(page);
+		assert.ok(inHeader.includes('statement') && inHeader.includes('Harbour'), inHeader.join());
+		assert.ok((await highlighted(frame)).includes('statement'));
+
+		await page.evaluate(() => location.hash = '');
+		await waitForHighlight(page, []);
+		await waitForHighlight(frame, []);
+	});
+
+	test('clears when leaving the search', async () => {
+		await page.goto(`${server.url}search/statement`);
+		await page.waitForSelector('.EmailSnippet');
+		await page.click('header a');
+		await waitForHighlight(page, []);
+		assert.ok(!(await page.locator('.EmailSnippet a').first().getAttribute('href')).includes('#'));
+	});
+
+	test('matches across inline elements and line breaks, but not table cells', async () => {
+		const open = async query => {
+			await page.goto('about:blank');
+			await page.goto(`${htmlServer.url}view/2026-01/1.eml.gz#${encodeURIComponent(query)}`);
+			return emailFrame();
+		};
+		await waitForHighlight(await open('faktura'), ['Faktura', 'faktura']);
+		await waitForHighlight(await open('"42, betaling af"'), ['42,be\u00ADtaling af']);
+		await waitForHighlight(await open('.* ( findme'), []);
+	});
+});
+
 describe('page titles', () => {
 	test('names the inbox, searches and emails', async () => {
 		await page.goto(server.url);

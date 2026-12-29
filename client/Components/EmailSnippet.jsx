@@ -2,6 +2,7 @@
 import React from 'react';
 import { formatShortDate } from '../time-helper';
 import { Link } from 'react-router-dom';
+import { searchHash } from '../search-path';
 
 // Attachment icon tooltip limits.
 const TOOLTIP_MAX_LENGTH = 70;
@@ -11,7 +12,7 @@ export default class EmailSnippet extends React.Component {
 	render() {
 		const email = this.props.email;
 		return (<div className="EmailSnippet" filepath={email.path}>
-			<Link to={`/view/${email.path}`}>
+			<Link to={`/view/${email.path}${searchHash(this.props.query)}`}>
 				<div className="primaryContainer">
 					<div className="sender">
 						{email.from && email.from.map(sender => sender.name || sender.address).join(', ')}

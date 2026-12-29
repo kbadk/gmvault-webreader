@@ -92,6 +92,9 @@ HTML emails are indexed as the text they show. Words with a dot also match the h
 finds emails that link to it, and `facebook` only those that mention it. The rest of the link addresses, images, other
 headers and the contents of attachments aren't searchable.
 
+The words a search matched are highlighted in the results and in emails opened from them. The highlighted words are in
+the fragment of the email's URL (after `#`), so remove it to see the email without them.
+
 The index is an SQLite database with an FTS5 trigram index. It's built when the server first starts, newest emails first,
 and only emails indexed so far are listed until it's done. After that, it's updated every 5 minutes with emails added
 to the backup. Emails that can't be parsed are logged, and tried again when their file changes or the server restarts.

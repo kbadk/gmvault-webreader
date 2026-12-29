@@ -2,6 +2,8 @@ import React from 'react';
 import EmailFrame from './EmailFrame';
 import { formatLongDate } from '../time-helper';
 import EmailDatabase from '../emails';
+import highlight from '../highlight';
+import { decodeQuery } from '../search-path';
 
 // Attachment groups as set by server/email/email-attachments.js, in the order they're shown.
 const ATTACHMENT_GROUPS = [
@@ -25,7 +27,7 @@ export default class EmailView extends React.Component {
 
 		document.title = email.subject;
 
-		return (<div id="EmailView">
+		return (<div id="EmailView" ref={element => this.element = element}>
 			<div id="metaData">
 				<div>
 					<button
@@ -46,7 +48,11 @@ export default class EmailView extends React.Component {
 				{email.missing && <p id="missing">
 					The mail file is missing. This is the preview saved in the index.
 				</p>}
-				<EmailFrame email={email} emailPath={`${this.props.match.params.path}/${this.props.match.params.name}`} />
+				<EmailFrame
+					email={email}
+					emailPath={`${this.props.match.params.path}/${this.props.match.params.name}`}
+					query={this.query()}
+				/>
 				{this.attachmentList(email)}
 			</div>
 		</div>);
@@ -55,6 +61,17 @@ export default class EmailView extends React.Component {
 	componentDidMount() {
 		const { path, name } = this.props.match.params;
 		this.getEmail(`${path}/${name}`);
+	}
+
+	componentDidUpdate() {
+		if (this.element) {
+			highlight(this.element, this.query());
+		}
+	}
+
+	/** The search query to highlight, from the URL's fragment. */
+	query() {
+		return decodeQuery(this.props.location.hash.substring(1));
 	}
 
 	async getEmail(id) {

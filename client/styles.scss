@@ -28,6 +28,12 @@ $font-stack: 'Helvetica Neue', 'Roboto', sans-serif;
 	}
 }
 
+// What a search matched, set by highlight.js. EmailFrame.jsx has the same rule for the email's frame.
+::highlight(search) {
+	background-color: #ffe066;
+	color: #000;
+}
+
 * {
 	-webkit-font-smoothing: antialised;
 }

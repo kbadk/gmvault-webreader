@@ -1,5 +1,6 @@
 const { domainToUnicode } = require('url');
 const { htmlToText } = require('html-to-text');
+const { normalize } = require('../../shared/search-terms');
 
 const HTML_OPTIONS = {
 	wordwrap: false,
@@ -20,15 +21,6 @@ const HTML_OPTIONS = {
 		{ selector: 'th', format: 'block' },
 	],
 };
-
-// Soft hyphens, zero-width characters and other invisible characters that emails use for spacing. They would split
-// the words they're in.
-const INVISIBLE = /\u034F|[\u00AD\u200B-\u200F\u2060\uFEFF]/g;
-
-/** Make text comparable. Applied to both the indexed text and the search queries. */
-function normalize(text) {
-	return text.normalize('NFC').replace(INVISIBLE, '').replace(/\s+/g, ' ').trim();
-}
 
 /** The host name of a web address, or undefined for other addresses (e.g. `mailto:`) and invalid ones. */
 function hostName(address) {
@@ -90,4 +82,4 @@ function previewSearchFields({ from, to, subject, attachments, text }) {
 	};
 }
 
-module.exports = { normalize, searchFields, previewSearchFields };
+module.exports = { searchFields, previewSearchFields };

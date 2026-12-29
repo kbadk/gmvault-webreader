@@ -1,4 +1,5 @@
 import React from 'react';
+import highlight from '../highlight';
 
 // Same pattern mailparser (and server/email/email-attachments.js) uses to find `cid:` links.
 const CID_LINK = /\bcid:([^'"\s]{1,256})/g;
@@ -51,6 +52,10 @@ export default class EmailFrame extends React.Component {
 					background: #fff;
 					font-family: sans-serif;
 				}
+				::highlight(search) {
+					background-color: #ffe066;
+					color: #000;
+				}
 				/* HTML emails are written for a white background, so only plain-text emails follow the system colour
 				scheme. Their background is transparent, so the email box shows through. The browser only draws a frame
 				transparent when its colour scheme is the same as the page's, so this must match \`color-scheme\` on
@@ -68,6 +73,8 @@ export default class EmailFrame extends React.Component {
 		if (!email.html) {
 			this.doc.documentElement.classList.add('plainText');
 		}
+
+		highlight(this.doc.body, this.props.query);
 
 		// Emails sized in `vh` can still grow the frame on every resize, so stop following them if they do.
 		const resizes = [];
@@ -92,6 +99,10 @@ export default class EmailFrame extends React.Component {
 		setTimeout(() => {
 			if (this.iframe) this.iframe.style.opacity = 1;
 		}, 100);
+	}
+
+	componentDidUpdate() {
+		highlight(this.doc.body, this.props.query);
 	}
 
 	componentWillUnmount() {

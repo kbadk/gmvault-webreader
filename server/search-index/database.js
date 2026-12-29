@@ -2,7 +2,8 @@ const { mkdirSync } = require('fs');
 const { join } = require('path');
 const { DatabaseSync } = require('node:sqlite');
 const { listPreview } = require('../email/email-preview');
-const { normalize, previewSearchFields } = require('./search-text');
+const { previewSearchFields } = require('./search-text');
+const { searchTerms } = require('../../shared/search-terms');
 
 // Increase when the schema, or the contents of `preview`, `text` or `links`, change. The index is then rebuilt.
 // Emails whose files are missing keep their old preview, so the code that reads previews must accept older ones.
@@ -67,11 +68,7 @@ const quote = text => `"${text.replace(/"/g, '""')}"`;
  * Returns undefined if nothing can match.
  */
 function matchExpression(db, query) {
-	const terms = [...normalize(query).matchAll(/"([^"]+)"|[^\s"]+/g)]
-		.map(([word, phrase]) => (phrase || word).trim())
-		.filter(Boolean);
-
-	const expressions = terms.map(term => {
+	const expressions = searchTerms(query).map(term => {
 		const columns = term.includes('.') ? '{text links}' : '{text}';
 		if (Array.from(term).length >= 3) {
 			return `${columns} : ${quote(term)}`;

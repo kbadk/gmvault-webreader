@@ -4,7 +4,10 @@
  */
 export const searchPath = query => `/search/${encodeURIComponent(query).replace(/%25/g, '%2525')}`;
 
-/** Decode the query part of a search path, which the router may have decoded already. */
+/** URL fragment of an email opened from a search, which makes the email view highlight the query. */
+export const searchHash = query => query ? `#${encodeURIComponent(query)}` : '';
+
+/** Decode the query in a search path or fragment, which the router may have decoded already. */
 export const decodeQuery = query => {
 	try {
 		return decodeURIComponent(query);
