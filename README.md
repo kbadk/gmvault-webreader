@@ -106,7 +106,8 @@ attachment names and the first 1000 characters of the text. To remove these emai
 
 The index contains the start of each email and words from the rest, so protect it like the backup.
 
-Each search is written to the server's log, with the query, the time it took and the number of matches.
+Each search is written to the server's log, with the query, the time it took and the number of matches. Log times are in
+UTC in Docker, unless you set `TZ`, e.g. `-e TZ=Europe/Copenhagen`.
 
 ## Development
 

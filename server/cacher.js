@@ -2,6 +2,8 @@
  * Add a caching to a function.
  */
 
+const log = require('./log');
+
 //const genHash = (limit, offset) => (11 + limit) * 5 + (13 + offset) * 7;
 
 const MINUTE = 1000 * 60;
@@ -14,7 +16,7 @@ function cacher(fn, options = {}) {
 		const key = JSON.stringify(args);
 
 		if (cache.has(key)) {
-			console.log((new Date).toLocaleTimeString(), 'Cache hit', fn.name, key);
+			log.info('Cache hit', fn.name, key);
 			return cache.get(key);
 		}
 
@@ -23,7 +25,7 @@ function cacher(fn, options = {}) {
 		// Failed calls are tried again next time.
 		Promise.resolve(result).catch(() => cache.delete(key));
 		setTimeout(() => cache.delete(key), ttl);
-		console.log((new Date).toLocaleTimeString(), 'Cache miss', fn.name, key);
+		log.info('Cache miss', fn.name, key);
 
 		return result;
 	};

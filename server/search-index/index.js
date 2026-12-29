@@ -1,6 +1,7 @@
 const { join } = require('path');
 const { Worker } = require('worker_threads');
 const config = require('../../config.js');
+const log = require('../log');
 const database = require('./database');
 
 // Opened before the worker starts, so that only one of them creates the tables.
@@ -19,8 +20,7 @@ module.exports = {
 		const start = performance.now();
 		const result = database.search(db, String(query), limit, offset);
 		const duration = (performance.now() - start).toFixed(1);
-		console.log((new Date).toLocaleTimeString(), 'Search', JSON.stringify(query), `${duration} ms,`,
-			`${result.total} matches`);
+		log.info('Search', JSON.stringify(query), `${duration} ms, ${result.total} matches`);
 		return result;
 	},
 	/** The saved part of an email, or undefined if it isn't in the index. */

@@ -2,6 +2,7 @@ const { readdir, stat } = require('fs/promises');
 const { join } = require('path');
 const readEmail = require('../email/email-read');
 const { previewEmail } = require('../email/email-preview');
+const log = require('../log');
 const database = require('./database');
 const { searchFields } = require('./search-text');
 
@@ -24,7 +25,7 @@ async function listEmails(mailRoot) {
 			if (error.code !== 'ENOTDIR') {
 				throw error;
 			}
-			console.warn('Found misplaced file at', join(mailRoot, month));
+			log.warn('Found misplaced file at', join(mailRoot, month));
 		}
 	}
 	return emails.sort().reverse();
@@ -61,7 +62,7 @@ function logMissing(paths) {
 		return;
 	}
 	const hidden = paths.length - MAX_LOGGED_PATHS;
-	console.warn(`Missing files for ${paths.length} indexed emails:`, paths.slice(0, MAX_LOGGED_PATHS).join(', '),
+	log.warn(`Missing files for ${paths.length} indexed emails:`, paths.slice(0, MAX_LOGGED_PATHS).join(', '),
 		hidden > 0 ? `and ${hidden} more` : '');
 }
 
@@ -79,7 +80,7 @@ async function updateIndex(db, mailRoot, state, onProgress = () => {}) {
 	const indexed = database.indexedPaths(db);
 
 	if (found.length === 0 && indexed.size > 0) {
-		console.warn('No emails in', mailRoot, '- keeping old index');
+		log.warn('No emails in', mailRoot, '- keeping old index');
 		return;
 	}
 
@@ -112,14 +113,14 @@ async function updateIndex(db, mailRoot, state, onProgress = () => {}) {
 				if (!error.syscall) {
 					state.broken.set(path, version);
 				}
-				console.warn(`Couldn't index ${path}:`, error.toString());
+				log.warn(`Couldn't index ${path}:`, error.toString());
 			}
 		}
 		database.add(db, batch);
 	}
 	if (added.length > 0) {
 		const duration = ((performance.now() - start) / 1000).toFixed(1);
-		console.log(`Added ${added.length - failed} emails to the index in ${duration} s, ${failed} failed`);
+		log.info(`Added ${added.length - failed} emails to the index in ${duration} s, ${failed} failed`);
 	}
 }
 

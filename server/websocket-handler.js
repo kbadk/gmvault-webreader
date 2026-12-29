@@ -2,6 +2,7 @@ const { emailGet } = require('./cached-email');
 const { emailCount, emailBrowse, emailSearch, emailPreview, indexProgress } = require('./search-index');
 const { viewPreview } = require('./email/email-preview');
 const viewEmail = require('./email/email-view');
+const log = require('./log');
 const config = require('../config.js');
 
 /**
@@ -37,7 +38,7 @@ async function getEmail(filePath) {
 
 module.exports = (ws, req) => {
 	if (!isSameOrigin(req)) {
-		console.log('Rejected websocket from', req.headers.origin);
+		log.info('Rejected websocket from', req.headers.origin);
 		return ws.close(1008, 'Origin not allowed');
 	}
 
@@ -45,7 +46,7 @@ module.exports = (ws, req) => {
 		try {
 			ws.send(JSON.stringify(message));
 		} catch (e) {
-			console.log('Closed websocket:', e.toString());
+			log.info('Closed websocket:', e.toString());
 			ws.close();
 		}
 	};
@@ -65,7 +66,7 @@ module.exports = (ws, req) => {
 		// Unhandled rejections make Node exit, so a single failed request (e.g. for an email that doesn't exist)
 		// would otherwise take down the server.
 		handleMessage(msg).catch((error) => {
-			console.log('Request failed:', error.toString());
+			log.info('Request failed:', error.toString());
 			send({ error: 'Request failed', token: msg.token });
 		});
 	});
