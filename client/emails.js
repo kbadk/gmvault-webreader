@@ -48,7 +48,7 @@ connect();
 
 const count = () => send({ type: 'count' });
 const browse = (limit, offset) => send({ type: 'browse', limit, offset });
-const search = (query) => send({ type: 'search', query });
+const search = (query, limit, offset) => send({ type: 'search', query, limit, offset });
 const progress = () => send({ type: 'progress' });
 const get = (filePath) => send({ type: 'get', filePath });
 

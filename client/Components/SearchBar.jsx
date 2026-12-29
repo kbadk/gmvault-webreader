@@ -22,10 +22,9 @@ export default withRouter(class SearchBar extends React.Component {
 	}
 
 	updateQuery(location) {
-		let query = '';
-		if (location.pathname.startsWith('/search')) {
-			query = decodeQuery(location.pathname.substring('/search/'.length));
-		}
+		// Slashes in the query are encoded, so it's a single part of the path.
+		const [, page, param = ''] = location.pathname.split('/');
+		const query = page === 'search' ? decodeQuery(param) : '';
 		this.setState({ query });
 	}
 

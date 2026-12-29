@@ -251,6 +251,52 @@ describe('emails whose files are missing', () => {
 	});
 });
 
+describe('paging', () => {
+	let pagingServer, root;
+	before(async () => {
+		root = mailbox(Array.from({ length: 200 }, (_, i) => `<p>Number ${i + 1}${i < 150 ? ' findme/x' : ''}</p>`));
+		pagingServer = await startServer({ MAIL_ROOT: root });
+	});
+	after(async () => {
+		await pagingServer.stop();
+		rmSync(root, { recursive: true });
+	});
+
+	const counter = text => page.waitForFunction(text =>
+		document.querySelector('#actionBar span')?.textContent.replace(/\s+/g, ' ') === text, text, { timeout: 5000 });
+	const previous = () => page.locator('#actionBar button').first();
+	const next = () => page.locator('#actionBar button').last();
+
+	test('pages through the inbox', async () => {
+		await page.goto(pagingServer.url);
+		await counter('1–100 of 200');
+		assert.ok(await previous().isDisabled());
+		await next().click();
+		await counter('101–200 of 200');
+		assert.ok(await next().isDisabled());
+	});
+
+	test('pages through search results, also after a reload', async () => {
+		await page.goto(pagingServer.url);
+		await page.fill('#SearchBar input', 'findme/x');
+		await page.press('#SearchBar input', 'Enter');
+		await counter('1–100 of 150');
+		await next().click();
+		await counter('101–150 of 150');
+		assert.equal(await page.locator('.EmailSnippet').count(), 50);
+		assert.ok(await next().isDisabled());
+
+		await page.reload();
+		await counter('101–150 of 150');
+		assert.equal(await page.inputValue('#SearchBar input'), 'findme/x');
+		await previous().click();
+		await counter('1–100 of 150');
+
+		await page.click('header a');
+		await counter('1–100 of 200');
+	});
+});
+
 describe('page titles', () => {
 	test('names the inbox, searches and emails', async () => {
 		await page.goto(server.url);

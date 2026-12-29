@@ -3,7 +3,7 @@ import React from 'react';
 import EmailSnippet from './EmailSnippet';
 
 import EmailDatabase from '../emails';
-import { decodeQuery } from '../search-path';
+import { decodeQuery, searchPath } from '../search-path';
 
 const PROGRESS_INTERVAL = 2000;
 
@@ -21,6 +21,11 @@ export default class EmailIndex extends React.Component {
 	componentDidMount() {
 		this.getEmailCount();
 		this.updateProgress();
+		this.loadPage();
+	}
+
+	componentDidUpdate() {
+		this.loadPage();
 	}
 
 	componentWillUnmount() {
@@ -30,36 +35,35 @@ export default class EmailIndex extends React.Component {
 
 	render() {
 		// Quoted, to show that it's a search.
-		const query = this.query();
-		document.title = query ? `Gmvault: "${query}"` : 'Gmvault: Inbox';
+		const { query: urlQuery } = this.urlParams();
+		document.title = urlQuery ? `Gmvault: "${urlQuery}"` : 'Gmvault: Inbox';
 
-		const emails = this.state && this.state.emails;
+		const { emails, page, query, progress } = this.state;
 		if (!emails) {
 			return (<div id="EmailView"></div>);
 		}
 
+		const total = query ? this.state.total : this.state.emailCount;
+
 		return (<div id="EmailIndex">
-			<div id="actionBar" style={{ display: this.state.query && 'none' }}>
+			<div id="actionBar" style={{ display: total === 0 && 'none' }}>
 				<span>
-					{this.state.page * this.PAGE_SIZE}–{this.state.page * this.PAGE_SIZE + emails.length}
-					&nbsp;of {this.state.emailCount}
+					{page * this.PAGE_SIZE + 1}–{page * this.PAGE_SIZE + emails.length}
+					&nbsp;of {total}
 				</span>
 				<button
-					disabled={this.state.page === 0}
-					onClick={() => this.setPage(this.state.page - 1)}>
+					disabled={page === 0}
+					onClick={() => this.setPage(page - 1)}>
 					{this.prevIcon}
 				</button>
 				<button
-					disabled={(this.state.page + 1 ) * this.PAGE_SIZE > this.state.emailCount}
-					onClick={() => this.setPage(this.state.page + 1)}>
+					disabled={(page + 1) * this.PAGE_SIZE >= total}
+					onClick={() => this.setPage(page + 1)}>
 					{this.nextIcon}
 				</button>
 			</div>
-			{this.state.progress && this.state.progress.total > 0 && <div className="notice">
-				Indexed {this.state.progress.done} of {this.state.progress.total} new emails
-			</div>}
-			{this.state.query && this.state.total > emails.length && <div className="notice">
-				Showing the newest {emails.length} of {this.state.total} matches.
+			{progress && progress.total > 0 && <div className="notice">
+				Indexed {progress.done} of {progress.total} new emails
 			</div>}
 			<div id="emailListing">
 				{ emails.map((email) => (<EmailSnippet key={email.path} email={email} />)) }
@@ -67,28 +71,10 @@ export default class EmailIndex extends React.Component {
 		</div>);
 	}
 
-	componentDidUpdate() {
-		const params = this.props.match.params;
-
-		const query = this.query();
-		if (query) {
-			if (this.state.query !== query) {
-				this.searchEmails(query);
-				this.setState({ query, page: -1 });
-			}
-			return;
-		}
-
-		let page = Number(params.num) || 0;
-		if (this.state.page !== page) {
-			this.getEmails(this.PAGE_SIZE, page * this.PAGE_SIZE);
-			this.setState({ page, query: undefined });
-		}
-	}
-
-	query() {
-		const { query } = this.props.match.params;
-		return query && decodeQuery(query);
+	/** The search query, if any, and page number in the URL. The first page is 0. */
+	urlParams() {
+		const { query, num } = this.props.match.params;
+		return { query: query && decodeQuery(query), page: Number(num) || 0 };
 	}
 
 	/** Show the progress, and update the email count, until all emails are indexed. */
@@ -99,9 +85,9 @@ export default class EmailIndex extends React.Component {
 		}
 		if (progress || this.state.progress) {
 			this.getEmailCount();
-			const { emails, page, query } = this.state;
+			const { emails, query } = this.state;
 			if (!query && emails && emails.length < this.PAGE_SIZE) {
-				this.getEmails(this.PAGE_SIZE, page * this.PAGE_SIZE);
+				this.loadPage(true);
 			}
 		}
 		this.setState({ progress });
@@ -117,24 +103,33 @@ export default class EmailIndex extends React.Component {
 		});
 	}
 
-	async getEmails(limit, offset) {
-		this.props.setLoading(true);
-		const emails = await EmailDatabase.browse(limit, offset);
-		this.setState({
-			emails: emails
-		});
-		this.props.setLoading(false);
-	}
+	/** Load the emails for the current URL, unless they're already loaded or loading. */
+	async loadPage(reload = false) {
+		const { query, page } = this.urlParams();
+		const key = JSON.stringify([query, page]);
+		if (this.pageKey === key && !reload) {
+			return;
+		}
+		this.pageKey = key;
 
-	async searchEmails(query) {
+		const offset = page * this.PAGE_SIZE;
 		this.props.setLoading(true);
-		const { emails, total } = await EmailDatabase.search(query);
-		this.setState({ emails, total });
+		const { emails, total } = query
+			? await EmailDatabase.search(query, this.PAGE_SIZE, offset)
+			: { emails: await EmailDatabase.browse(this.PAGE_SIZE, offset) };
+		// Skip the reply if the URL has changed in the meantime.
+		if (this.pageKey !== key) {
+			return;
+		}
 		this.props.setLoading(false);
+		if (!this.unmounted) {
+			this.setState({ emails, total, query, page });
+		}
 	}
 
 	setPage(page) {
-		this.props.history.push(`/page/${page}`);
+		const { query } = this.state;
+		this.props.history.push(`${query ? searchPath(query) : ''}/page/${page}`);
 	}
 
 	// Courtesy of Material Design Icons: https://material.io/tools/icons/?icon=search&style=baseline

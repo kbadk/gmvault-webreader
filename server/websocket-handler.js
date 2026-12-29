@@ -92,7 +92,7 @@ module.exports = (ws, req) => {
 			}
 
 			case 'search': {
-				reply(emailSearch(payload.query));
+				reply(emailSearch(payload.query, payload.limit, payload.offset));
 				break;
 			}
 

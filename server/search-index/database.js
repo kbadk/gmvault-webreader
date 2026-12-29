@@ -88,8 +88,8 @@ function matchExpression(db, query) {
 
 const toEmail = ({ path, preview }) => ({ path, ...listPreview(JSON.parse(preview)) });
 
-/** The newest `limit` emails that match `query`, newest first, and the total number of matches. */
-function search(db, query, limit) {
+/** Emails that match `query`, newest first, and the total number of matches. */
+function search(db, query, limit, offset = 0) {
 	const expression = matchExpression(db, query);
 	if (!expression) {
 		return { emails: [], total: 0 };
@@ -97,11 +97,9 @@ function search(db, query, limit) {
 	const emails = db.prepare(`
 		SELECT path, preview FROM email
 		WHERE id IN (SELECT rowid FROM search WHERE search MATCH ?)
-		ORDER BY path DESC LIMIT ?
-	`).all(expression, limit).map(toEmail);
-	const total = emails.length < limit
-		? emails.length
-		: db.prepare('SELECT count(*) AS count FROM search WHERE search MATCH ?').get(expression).count;
+		ORDER BY path DESC LIMIT ? OFFSET ?
+	`).all(expression, limit, offset).map(toEmail);
+	const total = db.prepare('SELECT count(*) AS count FROM search WHERE search MATCH ?').get(expression).count;
 	return { emails, total };
 }
 

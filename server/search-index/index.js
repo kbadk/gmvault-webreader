@@ -3,8 +3,6 @@ const { Worker } = require('worker_threads');
 const config = require('../../config.js');
 const database = require('./database');
 
-const SEARCH_LIMIT = 500;
-
 // Opened before the worker starts, so that only one of them creates the tables.
 const db = database.openDatabase(config.indexDir);
 
@@ -17,9 +15,9 @@ new Worker(join(__dirname, 'worker.js'), { workerData: config })
 module.exports = {
 	emailCount: () => database.count(db),
 	emailBrowse: (limit = 20, offset = 0) => database.browse(db, limit, offset),
-	emailSearch: (query) => {
+	emailSearch: (query, limit = 20, offset = 0) => {
 		const start = performance.now();
-		const result = database.search(db, String(query), SEARCH_LIMIT);
+		const result = database.search(db, String(query), limit, offset);
 		const duration = (performance.now() - start).toFixed(1);
 		console.log((new Date).toLocaleTimeString(), 'Search', JSON.stringify(query), `${duration} ms,`,
 			`${result.total} matches`);

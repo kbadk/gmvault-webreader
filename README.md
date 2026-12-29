@@ -86,7 +86,7 @@ configure `WEB_ROOT` accordingly (e.g. `WEB_ROOT=/mail/`).
 
 A search finds emails that contain all the words, in any order, in the subject, senders, recipients, attachment names or
 body. Words match anywhere in a word (`nummer` finds `fakturanummer`), and case is ignored. Use quotes to find a phrase:
-`"order number"`. The newest 500 matches are shown.
+`"order number"`.
 
 HTML emails are indexed as the text they show. Words with a dot also match the host names of links, so `facebook.com`
 finds emails that link to it, and `facebook` only those that mention it. The rest of the link addresses, images, other

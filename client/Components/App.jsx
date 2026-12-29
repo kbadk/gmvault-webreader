@@ -40,6 +40,10 @@ export default class App extends React.Component {
 						exact path="/search/:query"
 						render={(props) => <EmailIndex {...props} setLoading={this.setLoading} />}
 					/>
+					<Route
+						exact path="/search/:query/page/:num"
+						render={(props) => <EmailIndex {...props} setLoading={this.setLoading} />}
+					/>
 					<Route exact path="/view/:path/:name"
 						render={(props) => <EmailView {...props} setLoading={this.setLoading} />}
 					/>

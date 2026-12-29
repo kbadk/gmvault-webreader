@@ -72,6 +72,12 @@ describe('search', () => {
 		assert.deepEqual(find('ktu', 1), ['2']);
 	});
 
+	test('pages through the matches', () => {
+		const paths = offset => database.search(db, 'ktu', 1, offset).emails.map(({ path }) => path);
+		assert.deepEqual([paths(0), paths(1), paths(2)], [['2'], ['1'], []]);
+		assert.equal(database.search(db, 'ktu', 1, 2).total, 2);
+	});
+
 	test('counts all matches, also those past the limit', () => {
 		assert.equal(database.search(db, 'ktu', 1).total, 2);
 		assert.equal(database.search(db, 'ktu', 10).total, 2);
