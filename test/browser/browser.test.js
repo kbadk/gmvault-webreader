@@ -129,6 +129,24 @@ describe('missing emails', () => {
 	});
 });
 
+describe('websocket', () => {
+	test('reconnects when the connection has been closed', async () => {
+		const sockets = [];
+		await page.routeWebSocket(/\.ws$/, ws => {
+			ws.connectToServer();
+			sockets.push(ws);
+		});
+		await page.goto(server.url);
+		await page.waitForSelector('.EmailSnippet');
+		await sockets[0].close();
+
+		await page.click('.EmailSnippet a');
+		await page.waitForSelector('#EmailFrame', { timeout: 5000 });
+		assert.equal(sockets.length, 2);
+		await page.unrouteAll();
+	});
+});
+
 describe('search', () => {
 	const search = async query => {
 		await page.goto(server.url);
