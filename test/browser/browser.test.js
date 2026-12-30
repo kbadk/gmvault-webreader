@@ -296,6 +296,52 @@ describe('paging', () => {
 		await page.click('header a');
 		await counter('1–100 of 200');
 	});
+
+	const waitForEmail = async n => {
+		await page.waitForURL(url => url.pathname === `/view/2026-01/${n}.eml.gz`);
+		await page.frameLocator('#EmailFrame').getByText(new RegExp(`Number ${n}\\b`)).waitFor({ timeout: 5000 });
+	};
+	const enabled = title => page.waitForSelector(`button[title="${title}"]:enabled`, { timeout: 5000 });
+	const disabled = title => page.waitForSelector(`button[title="${title}"]:disabled`, { timeout: 5000 });
+
+	// The emails sort by file name as text, so the oldest are 1, 10, 100, 101 and so on.
+	test('goes to newer and older emails in the inbox', async () => {
+		await page.goto(`${pagingServer.url}view/2026-01/10.eml.gz`);
+		await waitForEmail(10);
+		await (await enabled('Older')).click();
+		await waitForEmail(1);
+		await enabled('Newer');
+		await disabled('Older');
+		await page.goBack();
+		await waitForEmail(10);
+
+		await (await enabled('Newer')).click();
+		await waitForEmail(100);
+		await enabled('Newer');
+		await page.click('#back');
+		await counter('101–200 of 200');
+	});
+
+	test('goes to newer and older emails in a search', async () => {
+		await page.goto(`${pagingServer.url}search/findme%2Fx`);
+		await counter('1–100 of 150');
+		await page.locator('.EmailSnippet a').last().click();
+		await page.waitForSelector('#EmailFrame');
+		await (await enabled('Older')).click();
+		await page.waitForFunction(() => history.state?.state?.isNeighbour);
+		await enabled('Older');
+		assert.ok(page.url().endsWith('#findme%2Fx'));
+		await page.click('#back');
+		await counter('101–150 of 150');
+
+		// 151 and up don't match the search.
+		await page.goto(`${pagingServer.url}view/2026-01/150.eml.gz#findme%2Fx`);
+		await (await enabled('Newer')).click();
+		await waitForEmail(16);
+		await page.goto(`${pagingServer.url}view/2026-01/150.eml.gz`);
+		await (await enabled('Newer')).click();
+		await waitForEmail(151);
+	});
 });
 
 describe('search highlights', () => {

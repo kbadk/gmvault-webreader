@@ -111,6 +111,16 @@ describe('search', () => {
 		assert.deepEqual(find('follow facebook.com'), ['4']);
 	});
 
+	test('finds the neighbours of an email, in all emails or in a search', () => {
+		const neighbours = (path, query) => ({ ...database.neighbours(db, path, query) });
+		assert.deepEqual(neighbours('3'), { newer: '4', older: '2', position: 2 });
+		assert.deepEqual(neighbours('5'), { newer: null, older: '4', position: 0 });
+		assert.deepEqual(neighbours('1'), { newer: '2', older: null, position: 4 });
+		assert.deepEqual(neighbours('2', 'faktura'), { newer: null, older: '1', position: 0 });
+		assert.deepEqual(neighbours('1', 'faktura'), { newer: '2', older: null, position: 1 });
+		assert.deepEqual(neighbours('1', 'zq'), { newer: null, older: null, position: 0 });
+	});
+
 	test('treats FTS5 syntax as text', () => {
 		assert.deepEqual(find('AND'), ['3']);
 		for (const query of ['', ' ', '"', '""', '*', 'NOT', 'a:b', '(', 'NEAR(', '-x', '\'; DROP TABLE email']) {

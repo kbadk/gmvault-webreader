@@ -95,7 +95,8 @@ finds emails that link to it, and `facebook` only those that mention it. The res
 headers and the contents of attachments aren't searchable.
 
 The words a search matched are highlighted in the results and in emails opened from them. The highlighted words are in
-the fragment of the email's URL (after `#`), so remove it to see the email without them.
+the fragment of the email's URL (after `#`), so remove it to see the email without them. The arrows above an email go to
+the next newer or older email in the search, or in the inbox if there's no search in the URL.
 
 The index is an SQLite database with an FTS5 trigram index. It's built when the server first starts, newest emails first,
 and only emails indexed so far are listed until it's done. After that, it's updated every 5 minutes with emails added

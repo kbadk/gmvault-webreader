@@ -219,9 +219,20 @@ header {
 				border-radius: 50%;
 				// The icon's SVG inherits the fill.
 				fill: var(--primary-color);
-				&:hover {
+				&:disabled {
+					cursor: default;
+					opacity: .4;
+				}
+				&:hover:enabled {
 					background: var(--primary-background-accent);
 				}
+			}
+			#navigation, #neighbours {
+				display: flex;
+				align-items: center;
+			}
+			#neighbours {
+				flex-shrink: 0;
 			}
 			#addresses {
 				display: inline-block;

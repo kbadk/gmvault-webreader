@@ -4,6 +4,9 @@
  */
 export const searchPath = query => `/search/${encodeURIComponent(query).replace(/%25/g, '%2525')}`;
 
+/** Path of a page of the inbox, or of a search if there's a query. The first page is 0. */
+export const listPath = (query, page) => `${query ? searchPath(query) : ''}/page/${page}`;
+
 /** URL fragment of an email opened from a search, which makes the email view highlight the query. */
 export const searchHash = query => query ? `#${encodeURIComponent(query)}` : '';
 

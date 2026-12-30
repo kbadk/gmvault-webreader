@@ -51,7 +51,8 @@ const browse = (limit, offset) => send({ type: 'browse', limit, offset });
 const search = (query, limit, offset) => send({ type: 'search', query, limit, offset });
 const progress = () => send({ type: 'progress' });
 const get = (filePath) => send({ type: 'get', filePath });
+const neighbours = (filePath, query) => send({ type: 'neighbours', filePath, query });
 
 export default {
-	count, browse, search, progress, get
+	count, browse, search, progress, get, neighbours
 };

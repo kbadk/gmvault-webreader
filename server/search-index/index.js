@@ -28,6 +28,7 @@ module.exports = {
 		log.info('Search', JSON.stringify(query), `${duration} ms, ${result.total} matches`);
 		return result;
 	},
+	emailNeighbours: (path, query) => database.neighbours(db, path, query),
 	/** The saved part of an email, or undefined if it isn't in the index. */
 	emailPreview: (path) => database.getPreview(db, path),
 	indexProgress: () => progress,

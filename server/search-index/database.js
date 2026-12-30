@@ -110,6 +110,28 @@ function count(db) {
 	return db.prepare('SELECT count(*) AS count FROM email').get().count;
 }
 
+/**
+ * The emails before and after an email in the inbox, or in the results of `query` if there is one: `newer` and `older`
+ * are paths, or null at the ends, and `position` is the number of newer emails.
+ */
+function neighbours(db, path, query) {
+	const select = `
+		SELECT min(path) FILTER (WHERE path > :path) AS newer,
+			max(path) FILTER (WHERE path < :path) AS older,
+			count(*) FILTER (WHERE path > :path) AS position
+		FROM email
+	`;
+	if (!query) {
+		return db.prepare(select).get({ path });
+	}
+	const expression = matchExpression(db, query);
+	if (!expression) {
+		return { newer: null, older: null, position: 0 };
+	}
+	return db.prepare(`${select} WHERE id IN (SELECT rowid FROM search WHERE search MATCH :expression)`)
+		.get({ path, expression });
+}
+
 /** The preview of one email, or undefined if it isn't in the index. */
 function getPreview(db, path) {
 	const row = db.prepare('SELECT preview FROM email WHERE path = ?').get(path);
@@ -159,4 +181,4 @@ function restoreMissing(db, existing) {
 	db.exec('DROP TABLE old_email');
 }
 
-module.exports = { openDatabase, search, browse, count, getPreview, indexedPaths, add, restoreMissing };
+module.exports = { openDatabase, search, browse, count, neighbours, getPreview, indexedPaths, add, restoreMissing };

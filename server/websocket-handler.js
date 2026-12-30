@@ -1,5 +1,7 @@
 const { emailGet } = require('./cached-email');
-const { emailCount, emailBrowse, emailSearch, emailPreview, indexProgress } = require('./search-index');
+const {
+	emailCount, emailBrowse, emailSearch, emailNeighbours, emailPreview, indexProgress,
+} = require('./search-index');
 const { viewPreview } = require('./email/email-preview');
 const viewEmail = require('./email/email-view');
 const log = require('./log');
@@ -94,6 +96,11 @@ module.exports = (ws, req) => {
 
 			case 'search': {
 				reply(emailSearch(payload.query, payload.limit, payload.offset));
+				break;
+			}
+
+			case 'neighbours': {
+				reply(emailNeighbours(payload.filePath, payload.query));
 				break;
 			}
 
