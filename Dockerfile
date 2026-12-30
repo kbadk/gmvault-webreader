@@ -9,7 +9,7 @@ RUN npm ci
 COPY . /app
 RUN npm run build
 
-ENV INDEX_DIR=/index
+ENV INDEX_DIR=/index IN_CONTAINER=1
 
 EXPOSE 6114
 CMD exec npm start

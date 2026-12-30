@@ -13,4 +13,7 @@ module.exports = {
 
 	// Directory for the search index. It's created from the backup, and can be deleted to rebuild it.
 	indexDir: env.INDEX_DIR || join(__dirname, 'index'),
+
+	// Set in the Docker image. Logs a warning if `indexDir` isn't a mounted volume.
+	inContainer: env.IN_CONTAINER === '1',
 };

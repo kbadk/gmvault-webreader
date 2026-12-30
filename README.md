@@ -35,6 +35,8 @@ The screenshots show the fictional test mailbox described under [Development](#d
 - Download (and extract) or clone this repository.
 - Build using Docker: `docker build . -t kbadk/gmvault-webreader`
 - Run using Docker: `docker run -p 6114:6114 -v /path/to/gmail/db:/db:ro -v /path/to/index:/index kbadk/gmvault-webreader`
+  - Mount a writable directory on `/index`. Without it, the [search index](#search) is rebuilt every time the container
+    is recreated.
 - Point your browser at http://localhost:6114/.
 
 Or if you insist on running it bare metal:
