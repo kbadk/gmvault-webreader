@@ -23,7 +23,7 @@ const FAVICON = `data:image/svg+xml;base64,${readFileSync(join(OUT, 'public', 'f
 
 const escape = text => text.replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 
-const icon = path => `<svg viewBox="0 0 24 24" width="18" height="18"><path d="${path}" fill="#5f6368"/></svg>`;
+const icon = path => `<svg viewBox="0 0 24 24" width="18" height="18"><path d="${path}" fill="#9aa0a6"/></svg>`;
 const BACK = icon('M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z');
 const FORWARD = icon('M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z');
 const RELOAD = icon('M17.65 6.35A7.96 7.96 0 0 0 12 4a8 8 0 1 0 7.73 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 '
@@ -33,22 +33,22 @@ const RELOAD = icon('M17.65 6.35A7.96 7.96 0 0 0 12 4a8 8 0 1 0 7.73 10h-2.08A6 
 function windowHtml({ screenshot, title, path }) {
 	return `<!DOCTYPE html><html><head><style>
 		body { display: inline-block; margin: 0; padding: 28px 36px 44px; background: transparent;
-			font: 13px -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif; color: #202124; }
-		.window { width: ${WIDTH}px; border-radius: 10px; overflow: hidden; background: #fff;
-			box-shadow: 0 0 0 1px rgba(0, 0, 0, .12), 0 12px 32px rgba(0, 0, 0, .22); }
-		.tabs { display: flex; align-items: flex-end; height: 38px; padding: 0 10px; background: #dee1e6; }
+			font: 13px -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif; color: #e8eaed; }
+		.window { width: ${WIDTH}px; border-radius: 10px; overflow: hidden; background: #35363a;
+			box-shadow: 0 0 0 1px rgba(128, 128, 128, .35), 0 12px 32px rgba(0, 0, 0, .22); }
+		.tabs { display: flex; align-items: flex-end; height: 38px; padding: 0 10px; background: #202124; }
 		.controls { display: flex; gap: 8px; align-self: center; margin: 0 14px 0 4px; }
-		.controls span { width: 12px; height: 12px; border-radius: 50%; background: #b9bcc1; }
+		.controls span { width: 12px; height: 12px; border-radius: 50%; background: #5f6368; }
 		.tab { display: flex; align-items: center; gap: 8px; width: 240px; height: 30px; padding: 0 12px;
-			border-radius: 8px 8px 0 0; background: #fff; }
+			border-radius: 8px 8px 0 0; background: #35363a; }
 		.tab img { width: 16px; height: 16px; }
 		.tab .title { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-		.tab .close { color: #5f6368; }
+		.tab .close { color: #9aa0a6; }
 		.toolbar { display: flex; align-items: center; gap: 14px; height: 40px; padding: 0 14px;
-			border-bottom: 1px solid #dadce0; }
-		.address { flex: 1; height: 28px; line-height: 28px; padding: 0 14px; border-radius: 14px; background: #f1f3f4;
+			border-bottom: 1px solid #202124; }
+		.address { flex: 1; height: 28px; line-height: 28px; padding: 0 14px; border-radius: 14px; background: #202124;
 			white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-		.address .path { color: #5f6368; }
+		.address .path { color: #9aa0a6; }
 		.page { display: block; width: ${WIDTH}px; height: ${HEIGHT}px; }
 	</style></head><body><div class="window">
 		<div class="tabs">
@@ -66,7 +66,9 @@ function windowHtml({ screenshot, title, path }) {
 
 (async () => {
 	const server = await startServer();
-	const { browser, page } = await openBrowser({ width: WIDTH, height: HEIGHT, deviceScaleFactor: SCALE });
+	const { browser, page } = await openBrowser({
+		width: WIDTH, height: HEIGHT, deviceScaleFactor: SCALE, colorScheme: 'dark',
+	});
 	const framePage = await browser.newPage({
 		viewport: { width: WIDTH + 100, height: HEIGHT + 200 },
 		deviceScaleFactor: SCALE,
@@ -89,7 +91,6 @@ function windowHtml({ screenshot, title, path }) {
 
 		await page.goto(`${server.url}search/${encodeURIComponent('grød')}`);
 		await page.waitForSelector('.EmailSnippet');
-		await page.fill('#SearchBar input', 'grød');
 		await capture('screenshot-search.png');
 
 		await page.goto(`${server.url}view/${emailPath('Your statement for February 2026')}`);
